@@ -7,7 +7,8 @@
         "data": {
           "url": "Server URL",
           "api_key": "Pilot API Key",
-          "scan_interval": "Update interval (seconds)"
+          "scan_interval": "Update interval (seconds)",
+          "use_disposable": "Enable Disposable Basic API (for Balance)"
         }
       }
     },
