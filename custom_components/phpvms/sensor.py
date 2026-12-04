@@ -121,8 +121,12 @@ async def async_setup_entry(
     """Set up phpVMS sensors based on a config entry."""
     coordinator = hass.data["phpvms"][entry.entry_id]
     sensor_defs = list(BASE_SENSORS)
-    if entry.data.get("use_disposable", False):
+        use_disposable = entry.options.get(
+        "use_disposable", entry.data.get("use_disposable", False)
+    )
+    if use_disposable:
         sensor_defs.extend(DISPOSABLE_SENSORS)
+
 
     entities = [
         PhpVMSSensor(coordinator, entry, sensor_def) for sensor_def in sensor_defs
