@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect phpVMS Pilot",
+        "description": "Enter your Virtual Airline URL and the API Key from your pilot profile.",
+        "data": {
+          "url": "Server URL (e.g. https://airline.com)",
+          "api_key": "Pilot API Key",
+          "scan_interval": "Update interval (seconds)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the server. Please check the URL.",
+      "invalid_auth": "Invalid API Key.",
+      "unknown": "Unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This pilot profile is already configured."
+    }
+  }
+}
