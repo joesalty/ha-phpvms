@@ -26,7 +26,7 @@ class PhpVMSConfigFlow(config_entries.ConfigFlow, domain="phpvms"):
     @callback
     def async_get_options_flow(config_entry: config_entries.ConfigEntry):
         """Return the options flow."""
-        return PhpVMSOptionsFlow(config_entry)
+        return PhpVMSOptionsFlow()
 
     async def async_step_user(self, user_input=None):
         errors = {}
@@ -69,10 +69,6 @@ class PhpVMSConfigFlow(config_entries.ConfigFlow, domain="phpvms"):
 
 class PhpVMSOptionsFlow(config_entries.OptionsFlow):
     """Handle options flow for phpVMS Pilot Tracker."""
-
-    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
-        """Initialize options flow."""
-        self.config_entry = config_entry
 
     async def async_step_init(self, user_input=None):
         """Manage the options."""
