@@ -20,5 +20,18 @@
     "abort": {
       "already_configured": "This pilot profile is already configured."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configure phpVMS Pilot Tracker",
+        "description": "Update your API key, polling interval, or Disposable Basic API integration.",
+        "data": {
+          "api_key": "Pilot API Key",
+          "scan_interval": "Update interval (seconds)",
+          "use_disposable": "Enable Disposable Basic API (for Balance)"
+        }
+      }
+    }
   }
 }
