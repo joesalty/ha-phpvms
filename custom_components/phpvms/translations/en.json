@@ -3,9 +3,9 @@
     "step": {
       "user": {
         "title": "Connect phpVMS Pilot",
-        "description": "Enter your Virtual Airline URL and the API Key from your pilot profile.",
+        "description": "Enter your Virtual Airline URL (e.g. https://airline.com) and the API Key from your pilot profile.",
         "data": {
-          "url": "Server URL (e.g. h t t p s : / /)",
+          "url": "Server URL",
           "api_key": "Pilot API Key",
           "scan_interval": "Update interval (seconds)"
         }
