@@ -7,6 +7,6 @@
   "documentation": "https://github.com/joesalty",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/joesalty/ha-phpvms/issues",
-  "requirements": ["aiohttp"],
+  "requirements": [],
   "version": "1.0.0"
 }
