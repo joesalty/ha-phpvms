@@ -1,6 +1,10 @@
 {
   "domain": "phpvms",
   "name": "phpVMS Pilot Tracker",
+   "categories": [
+    "vehicles_transport.flights",
+    "media_entertainment.gaming"
+  ],
   "codeowners": ["@joesalty"],
   "config_flow": true,
   "dependencies": [],
