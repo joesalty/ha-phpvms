@@ -11,6 +11,7 @@ DATA_SCHEMA = vol.Schema(
         vol.Optional("scan_interval", default=60): vol.All(
             vol.Coerce(int), vol.Range(min=15, max=3600)
         ),
+        vol.Optional("use_disposable", default=False): bool,
     }
 )
 
