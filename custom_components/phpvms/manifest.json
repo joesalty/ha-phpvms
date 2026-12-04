@@ -1,0 +1,12 @@
+{
+  "domain": "phpvms",
+  "name": "phpVMS Pilot Tracker",
+  "codeowners": ["@joesalty"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com",
+  "requirements": ["aiohttp"],
+  "version": "1.0.0"
+}
