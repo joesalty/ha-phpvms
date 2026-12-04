@@ -2,6 +2,7 @@ import async_timeout
 import voluptuous as vol
 
 from homeassistant import config_entries
+from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 DATA_SCHEMA = vol.Schema(
@@ -20,6 +21,12 @@ class PhpVMSConfigFlow(config_entries.ConfigFlow, domain="phpvms"):
     """Handle a config flow for phpVMS Pilot Tracker."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: config_entries.ConfigEntry):
+        """Return the options flow."""
+        return PhpVMSOptionsFlow(config_entry)
 
     async def async_step_user(self, user_input=None):
         errors = {}
@@ -58,3 +65,38 @@ class PhpVMSConfigFlow(config_entries.ConfigFlow, domain="phpvms"):
         return self.async_show_form(
             step_id="user", data_schema=DATA_SCHEMA, errors=errors
         )
+
+
+class PhpVMSOptionsFlow(config_entries.OptionsFlow):
+    """Handle options flow for phpVMS Pilot Tracker."""
+
+    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
+        """Initialize options flow."""
+        self.config_entry = config_entry
+
+    async def async_step_init(self, user_input=None):
+        """Manage the options."""
+        if user_input is not None:
+            return self.async_create_entry(title="", data=user_input)
+
+        current_api_key = self.config_entry.options.get(
+            "api_key", self.config_entry.data.get("api_key", "")
+        )
+        current_interval = self.config_entry.options.get(
+            "scan_interval", self.config_entry.data.get("scan_interval", 60)
+        )
+        current_disposable = self.config_entry.options.get(
+            "use_disposable", self.config_entry.data.get("use_disposable", False)
+        )
+
+        options_schema = vol.Schema(
+            {
+                vol.Required("api_key", default=current_api_key): str,
+                vol.Optional("scan_interval", default=current_interval): vol.All(
+                    vol.Coerce(int), vol.Range(min=15, max=3600)
+                ),
+                vol.Optional("use_disposable", default=current_disposable): bool,
+            }
+        )
+
+        return self.async_show_form(step_id="init", data_schema=options_schema)
