@@ -14,9 +14,13 @@ PLATFORMS = ["sensor"]
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up phpVMS from a config entry."""
     url = entry.data["url"].rstrip("/")
-    api_key = entry.data["api_key"]
-    scan_interval = entry.data.get("scan_interval", 60)
-    use_disposable = entry.data.get("use_disposable", False)
+    api_key = entry.options.get("api_key", entry.data["api_key"])
+    scan_interval = entry.options.get(
+        "scan_interval", entry.data.get("scan_interval", 60)
+    )
+    use_disposable = entry.options.get(
+        "use_disposable", entry.data.get("use_disposable", False)
+    )
 
     session = async_get_clientsession(hass)
 
@@ -52,7 +56,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 disposable_balance = None
                 if use_disposable:
                     pilot_id = pilot_data.get("id")
-                    for endpoint in (f"{url}/dbapi/user", f"{url}/dbapi/users/{pilot_id}", f"{url}/dbapi/users"):
+                    for endpoint in (
+                        f"{url}/dbapi/user",
+                        f"{url}/dbapi/users/{pilot_id}",
+                        f"{url}/dbapi/users",
+                    ):
                         try:
                             async with session.get(endpoint, headers=headers) as db_resp:
                                 if db_resp.status == 200:
@@ -90,7 +98,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data.setdefault("phpvms", {})[entry.entry_id] = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
+    entry.async_on_unload(entry.add_update_listener(update_listener))
+
     return True
+
+
+async def update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Reload integration when options are updated."""
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
