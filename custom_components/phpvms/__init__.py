@@ -16,24 +16,64 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     url = entry.data["url"].rstrip("/")
     api_key = entry.data["api_key"]
     scan_interval = entry.data.get("scan_interval", 60)
+    use_disposable = entry.data.get("use_disposable", False)
 
     session = async_get_clientsession(hass)
 
     async def async_update_data():
-        """Fetch pilot data from phpVMS API."""
+        """Fetch pilot, last PIREP, and optional Disposable data from phpVMS."""
         headers = {
             "X-API-Key": api_key,
             "Accept": "application/json",
         }
         try:
             async with async_timeout.timeout(15):
+                # 1. Fetch Pilot Profile
                 async with session.get(f"{url}/api/user", headers=headers) as resp:
                     if resp.status == 401:
                         raise UpdateFailed("Invalid API key")
                     if resp.status != 200:
                         raise UpdateFailed(f"HTTP error: {resp.status}")
                     json_data = await resp.json()
-                    return json_data.get("data", {})
+                    pilot_data = json_data.get("data", {})
+
+                # 2. Fetch Last PIREP if available
+                last_pirep = {}
+                last_pirep_id = pilot_data.get("last_pirep_id")
+                if last_pirep_id:
+                    async with session.get(
+                        f"{url}/api/pireps/{last_pirep_id}", headers=headers
+                    ) as pirep_resp:
+                        if pirep_resp.status == 200:
+                            pirep_json = await pirep_resp.json()
+                            last_pirep = pirep_json.get("data", {})
+
+                # 3. Optional Disposable API Balance fetch
+                disposable_balance = None
+                if use_disposable:
+                    pilot_id = pilot_data.get("id")
+                    for endpoint in (f"{url}/dbapi/user", f"{url}/dbapi/users/{pilot_id}", f"{url}/dbapi/users"):
+                        try:
+                            async with session.get(endpoint, headers=headers) as db_resp:
+                                if db_resp.status == 200:
+                                    db_json = await db_resp.json()
+                                    db_data = db_json.get("data", db_json)
+                                    if isinstance(db_data, list):
+                                        for u in db_data:
+                                            if u.get("id") == pilot_id:
+                                                db_data = u
+                                                break
+                                    if isinstance(db_data, dict) and "balance" in db_data:
+                                        disposable_balance = db_data["balance"]
+                                        break
+                        except Exception:
+                            continue
+
+                return {
+                    "pilot": pilot_data,
+                    "last_pirep": last_pirep,
+                    "disposable_balance": disposable_balance,
+                }
         except Exception as err:
             raise UpdateFailed(f"Error communicating with phpVMS API: {err}") from err
 
