@@ -4,14 +4,30 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-SENSORS = [
+
+def _format_route(pirep: dict) -> str | None:
+    dpt = pirep.get("dpt_airport_id")
+    arr = pirep.get("arr_airport_id")
+    if dpt and arr:
+        return f"{dpt} - {arr}"
+    return None
+
+
+def _extract_distance(pirep: dict):
+    dist = pirep.get("distance")
+    if isinstance(dist, dict):
+        return round(dist.get("nmi", 0), 1)
+    return dist
+
+
+BASE_SENSORS = [
     {
         "key": "flight_time",
         "name": "Flight Hours",
         "icon": "mdi:clock-outline",
         "unit": "h",
         "state_class": SensorStateClass.TOTAL_INCREASING,
-        "value_fn": lambda data: round(data.get("flight_time", 0) / 60, 1),
+        "value_fn": lambda data: round(data["pilot"].get("flight_time", 0) / 60, 1),
     },
     {
         "key": "flights",
@@ -19,7 +35,7 @@ SENSORS = [
         "icon": "mdi:airplane-takeoff",
         "unit": "flights",
         "state_class": SensorStateClass.TOTAL_INCREASING,
-        "value_fn": lambda data: data.get("flights", 0),
+        "value_fn": lambda data: data["pilot"].get("flights", 0),
     },
     {
         "key": "curr_airport",
@@ -27,7 +43,7 @@ SENSORS = [
         "icon": "mdi:airport",
         "unit": None,
         "state_class": None,
-        "value_fn": lambda data: data.get("curr_airport"),
+        "value_fn": lambda data: data["pilot"].get("curr_airport"),
     },
     {
         "key": "home_airport",
@@ -35,7 +51,7 @@ SENSORS = [
         "icon": "mdi:home-map-marker",
         "unit": None,
         "state_class": None,
-        "value_fn": lambda data: data.get("home_airport"),
+        "value_fn": lambda data: data["pilot"].get("home_airport"),
     },
     {
         "key": "rank",
@@ -43,15 +59,7 @@ SENSORS = [
         "icon": "mdi:chevron-triple-up",
         "unit": None,
         "state_class": None,
-        "value_fn": lambda data: data.get("rank", {}).get("name"),
-    },
-    {
-        "key": "balance",
-        "name": "Balance",
-        "icon": "mdi:cash",
-        "unit": None,
-        "state_class": SensorStateClass.MEASUREMENT,
-        "value_fn": lambda data: data.get("balance", 0),
+        "value_fn": lambda data: data["pilot"].get("rank", {}).get("name"),
     },
     {
         "key": "bids",
@@ -59,8 +67,51 @@ SENSORS = [
         "icon": "mdi:calendar-check",
         "unit": "bids",
         "state_class": SensorStateClass.MEASUREMENT,
-        "value_fn": lambda data: len(data.get("bids", [])),
+        "value_fn": lambda data: len(data["pilot"].get("bids", [])),
     },
+    {
+        "key": "last_flight_route",
+        "name": "Last Flight Route",
+        "icon": "mdi:map-marker-path",
+        "unit": None,
+        "state_class": None,
+        "value_fn": lambda data: _format_route(data.get("last_pirep", {})),
+    },
+    {
+        "key": "last_landing_rate",
+        "name": "Last Landing Rate",
+        "icon": "mdi:airplane-landing",
+        "unit": "ft/min",
+        "state_class": SensorStateClass.MEASUREMENT,
+        "value_fn": lambda data: data.get("last_pirep", {}).get("landing_rate"),
+    },
+    {
+        "key": "last_flight_distance",
+        "name": "Last Flight Distance",
+        "icon": "mdi:ruler",
+        "unit": "nmi",
+        "state_class": SensorStateClass.MEASUREMENT,
+        "value_fn": lambda data: _extract_distance(data.get("last_pirep", {})),
+    },
+    {
+        "key": "last_flight_score",
+        "name": "Last Flight Score",
+        "icon": "mdi:star-check",
+        "unit": None,
+        "state_class": SensorStateClass.MEASUREMENT,
+        "value_fn": lambda data: data.get("last_pirep", {}).get("score"),
+    },
+]
+
+DISPOSABLE_SENSORS = [
+    {
+        "key": "balance",
+        "name": "Balance",
+        "icon": "mdi:cash",
+        "unit": None,
+        "state_class": SensorStateClass.MEASUREMENT,
+        "value_fn": lambda data: data.get("disposable_balance"),
+    }
 ]
 
 
@@ -69,8 +120,12 @@ async def async_setup_entry(
 ) -> None:
     """Set up phpVMS sensors based on a config entry."""
     coordinator = hass.data["phpvms"][entry.entry_id]
+    sensor_defs = list(BASE_SENSORS)
+    if entry.data.get("use_disposable", False):
+        sensor_defs.extend(DISPOSABLE_SENSORS)
+
     entities = [
-        PhpVMSSensor(coordinator, entry, sensor_def) for sensor_def in SENSORS
+        PhpVMSSensor(coordinator, entry, sensor_def) for sensor_def in sensor_defs
     ]
     async_add_entities(entities)
 
@@ -82,7 +137,7 @@ class PhpVMSSensor(CoordinatorEntity, SensorEntity):
         super().__init__(coordinator)
         self._sensor_def = sensor_def
         self._entry = entry
-        pilot_name = coordinator.data.get("name", "Pilot")
+        pilot_name = coordinator.data["pilot"].get("name", "Pilot")
 
         self._attr_name = f"phpVMS {pilot_name} {sensor_def['name']}"
         self._attr_unique_id = f"{entry.entry_id}_{sensor_def['key']}"
@@ -96,7 +151,7 @@ class PhpVMSSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def device_info(self):
-        pilot_data = self.coordinator.data
+        pilot_data = self.coordinator.data["pilot"]
         airline_name = pilot_data.get("airline", {}).get("name", "phpVMS")
         return {
             "identifiers": {("phpvms", self._entry.entry_id)},
