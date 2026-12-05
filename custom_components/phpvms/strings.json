@@ -7,9 +7,7 @@
         "data": {
           "url": "Server URL",
           "api_key": "Pilot API Key",
-          "scan_interval": "Update interval (seconds)",
-          "use_disposable": "Enable Disposable Basic API (for Balance)",
-          "disposable_key": "Disposable Service Key (optional)"
+          "scan_interval": "Update interval (seconds)"
         }
       }
     },
@@ -26,12 +24,10 @@
     "step": {
       "init": {
         "title": "Configure phpVMS Pilot Tracker",
-        "description": "Update your API key, polling interval, or Disposable Basic API integration.",
+        "description": "Update your API key or polling interval.",
         "data": {
           "api_key": "Pilot API Key",
-          "scan_interval": "Update interval (seconds)",
-          "use_disposable": "Enable Disposable Basic API (for Balance)",
-          "disposable_key": "Disposable Service Key (optional)"
+          "scan_interval": "Update interval (seconds)"
         }
       }
     }
