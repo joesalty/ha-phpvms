@@ -20,7 +20,7 @@ def _extract_distance(pirep: dict):
     return dist
 
 
-BASE_SENSORS = [
+SENSORS = [
     {
         "key": "flight_time",
         "name": "Flight Hours",
@@ -103,32 +103,14 @@ BASE_SENSORS = [
     },
 ]
 
-DISPOSABLE_SENSORS = [
-    {
-        "key": "balance",
-        "name": "Balance",
-        "icon": "mdi:cash",
-        "unit": None,
-        "state_class": SensorStateClass.MEASUREMENT,
-        "value_fn": lambda data: data.get("disposable_balance"),
-    }
-]
-
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
     """Set up phpVMS sensors based on a config entry."""
     coordinator = hass.data["phpvms"][entry.entry_id]
-    sensor_defs = list(BASE_SENSORS)
-    use_disposable = entry.options.get(
-        "use_disposable", entry.data.get("use_disposable", False)
-    )
-    if use_disposable:
-        sensor_defs.extend(DISPOSABLE_SENSORS)
-
     entities = [
-        PhpVMSSensor(coordinator, entry, sensor_def) for sensor_def in sensor_defs
+        PhpVMSSensor(coordinator, entry, sensor_def) for sensor_def in SENSORS
     ]
     async_add_entities(entities)
 
