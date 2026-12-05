@@ -8,7 +8,8 @@
           "url": "Server URL",
           "api_key": "Pilot API Key",
           "scan_interval": "Update interval (seconds)",
-          "use_disposable": "Enable Disposable Basic API (for Balance)"
+          "use_disposable": "Enable Disposable Basic API (for Balance)",
+          "disposable_key": "Disposable Service Key (optional)"
         }
       }
     },
@@ -29,7 +30,8 @@
         "data": {
           "api_key": "Pilot API Key",
           "scan_interval": "Update interval (seconds)",
-          "use_disposable": "Enable Disposable Basic API (for Balance)"
+          "use_disposable": "Enable Disposable Basic API (for Balance)",
+          "disposable_key": "Disposable Service Key (optional)"
         }
       }
     }
