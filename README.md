@@ -50,7 +50,7 @@ Each configured pilot profile creates a dedicated device (`Pilot Name (Airline N
 2. Click the three dots (`⋮`) in the top right corner and select **Custom repositories**.
 3. Add the repository URL:
    ```text
-   https://github.com
+   https://github.com/joesalty/ha-phpvms
    ```
 4. Select **Integration** as the category and click **Add**.
 5. Find **phpVMS Pilot Tracker** in HACS and click **Download**.
@@ -58,7 +58,7 @@ Each configured pilot profile creates a dedicated device (`Pilot Name (Airline N
 
 ### Method 2: Manual Installation
 
-1. Download the latest release from the [Releases](https://github.com) page.
+1. Download the latest release from the [Releases](https://github.com/joesalty/ha-phpvms/releases) page.
 2. Copy the `custom_components/phpvms` folder into your Home Assistant's `config/custom_components/` directory.
 3. **Restart Home Assistant**.
 
@@ -86,7 +86,7 @@ This integration automatically bundles and registers a custom dashboard card tha
 ### Adding via Visual Editor
 1. Open your Home Assistant Dashboard and click **Edit Dashboard** (pencil icon).
 2. Click **+ Add Card** and search for **phpVMS Pilot Card**.
-3. Select your pilot's **Rank** sensor (e.g., `sensor.jozsef_s_rank`) from the dropdown menu.
+3. Select your pilot's **Rank** sensor (e.g., `sensor.yourname_s_rank`) from the dropdown menu.
 4. Click **Save**. *(Tip: Refresh your browser with `Ctrl + F5` after installation if the card does not appear immediately.)*
 
 ### YAML Example
@@ -99,4 +99,4 @@ entity: sensor.yourname_s_rank
 
 ## Contributing & Issues
 
-Found a bug or have a feature request? Please open an issue on the [GitHub Issues](https://github.com) page.
+Found a bug or have a feature request? Please open an issue on the [GitHub Issues](https://github.com/joesalty/ha-phpvms/issues) page.
