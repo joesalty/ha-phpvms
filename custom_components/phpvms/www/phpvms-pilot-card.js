@@ -1,8 +1,15 @@
 class PhpVMSPilotCard extends HTMLElement {
+  static getConfigElement() {
+    return document.createElement("phpvms-pilot-card-editor");
+  }
+
+  static getStubConfig() {
+    return {
+      entity: "",
+    };
+  }
+
   setConfig(config) {
-    if (!config.entity) {
-      throw new Error("Please select a phpVMS Rank entity");
-    }
     this.config = config;
   }
 
@@ -22,6 +29,7 @@ class PhpVMSPilotCard extends HTMLElement {
             .box-val { font-size: 1.15em; font-weight: 600; color: var(--primary-text-color); margin-top: 2px; }
             .pirep { border-top: 1px solid var(--divider-color); padding-top: 12px; display: flex; justify-content: space-between; font-size: 0.9em; color: var(--secondary-text-color); }
             .pirep span b { color: var(--primary-text-color); }
+            .placeholder { padding: 16px; color: var(--secondary-text-color); text-align: center; }
           </style>
           <div class="card-wrap" id="container"></div>
         </ha-card>
@@ -29,10 +37,15 @@ class PhpVMSPilotCard extends HTMLElement {
       this.content = this.querySelector("#container");
     }
 
-    const rankEntityId = this.config.entity;
+    const rankEntityId = this.config?.entity;
+    if (!rankEntityId) {
+      this.content.innerHTML = `<div class="placeholder">Please select a phpVMS Rank entity in the visual editor.</div>`;
+      return;
+    }
+
     const rankObj = hass.states[rankEntityId];
     if (!rankObj) {
-      this.content.innerHTML = `Entity not found: ${rankEntityId}`;
+      this.content.innerHTML = `<div class="placeholder">Entity not found: ${rankEntityId}</div>`;
       return;
     }
 
@@ -76,11 +89,63 @@ class PhpVMSPilotCard extends HTMLElement {
   }
 }
 
+class PhpVMSPilotCardEditor extends HTMLElement {
+  setConfig(config) {
+    this._config = config;
+    this._render();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    if (this._form) {
+      this._form.hass = hass;
+    } else {
+      this._render();
+    }
+  }
+
+  _render() {
+    if (!this._hass || !this._config) return;
+
+    if (!this._form) {
+      this._form = document.createElement("ha-form");
+      this._form.schema = [
+        {
+          name: "entity",
+          required: true,
+          selector: {
+            entity: {
+              domain: "sensor",
+            },
+          },
+        },
+      ];
+      this._form.computeLabel = () => "Pilot Rank Entity (e.g. sensor.phpvms_..._rank)";
+      this._form.addEventListener("value-changed", (ev) => {
+        const newConfig = { ...this._config, ...ev.detail.value };
+        this.dispatchEvent(
+          new CustomEvent("config-changed", {
+            detail: { config: newConfig },
+            bubbles: true,
+            composed: true,
+          })
+        );
+      });
+      this.appendChild(this._form);
+    }
+
+    this._form.hass = this._hass;
+    this._form.data = this._config;
+  }
+}
+
 customElements.define("phpvms-pilot-card", PhpVMSPilotCard);
+customElements.define("phpvms-pilot-card-editor", PhpVMSPilotCardEditor);
+
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: "phpvms-pilot-card",
   name: "phpVMS Pilot Card",
   description: "Displays pilot avatar, rank, flight stats, and last PIREP.",
-  preview: false
+  preview: true,
 });
