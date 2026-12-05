@@ -12,8 +12,6 @@ DATA_SCHEMA = vol.Schema(
         vol.Optional("scan_interval", default=60): vol.All(
             vol.Coerce(int), vol.Range(min=15, max=3600)
         ),
-        vol.Optional("use_disposable", default=False): bool,
-        vol.Optional("disposable_key", default=""): str,
     }
 )
 
@@ -82,12 +80,6 @@ class PhpVMSOptionsFlow(config_entries.OptionsFlow):
         current_interval = self.config_entry.options.get(
             "scan_interval", self.config_entry.data.get("scan_interval", 60)
         )
-        current_disposable = self.config_entry.options.get(
-            "use_disposable", self.config_entry.data.get("use_disposable", False)
-        )
-        current_disposable_key = self.config_entry.options.get(
-            "disposable_key", self.config_entry.data.get("disposable_key", "")
-        )
 
         options_schema = vol.Schema(
             {
@@ -95,8 +87,6 @@ class PhpVMSOptionsFlow(config_entries.OptionsFlow):
                 vol.Optional("scan_interval", default=current_interval): vol.All(
                     vol.Coerce(int), vol.Range(min=15, max=3600)
                 ),
-                vol.Optional("use_disposable", default=current_disposable): bool,
-                vol.Optional("disposable_key", default=current_disposable_key): str,
             }
         )
 
