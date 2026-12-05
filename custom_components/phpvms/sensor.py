@@ -135,6 +135,23 @@ class PhpVMSSensor(CoordinatorEntity, SensorEntity):
         return self._sensor_def["value_fn"](self.coordinator.data)
 
     @property
+    def entity_picture(self):
+        if self._sensor_def["key"] == "rank":
+            return self.coordinator.data["pilot"].get("avatar")
+        return None
+
+    @property
+    def extra_state_attributes(self):
+        if self._sensor_def["key"] == "rank":
+            pilot = self.coordinator.data["pilot"]
+            return {
+                "pilot_ident": pilot.get("ident"),
+                "avatar_url": pilot.get("avatar"),
+                "airline_logo": pilot.get("airline", {}).get("logo"),
+            }
+        return None
+
+    @property
     def device_info(self):
         pilot_data = self.coordinator.data["pilot"]
         airline_name = pilot_data.get("airline", {}).get("name", "phpVMS")
@@ -144,3 +161,4 @@ class PhpVMSSensor(CoordinatorEntity, SensorEntity):
             "manufacturer": "phpVMS",
             "model": "Pilot Profile",
         }
+
