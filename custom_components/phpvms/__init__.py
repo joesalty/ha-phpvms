@@ -1,7 +1,10 @@
 from datetime import timedelta
 import logging
+from pathlib import Path
 import async_timeout
 
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -9,6 +12,18 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = ["sensor"]
+CARD_URL = "/phpvms_static/phpvms-pilot-card.js"
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    """Register the custom Lovelace card static path and JS."""
+    card_path = Path(__file__).parent / "www" / "phpvms-pilot-card.js"
+    if card_path.exists():
+        await hass.http.async_register_static_paths(
+            [StaticPathConfig(CARD_URL, str(card_path), cache_headers=False)]
+        )
+        add_extra_js_url(hass, CARD_URL)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -29,7 +44,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         }
         try:
             async with async_timeout.timeout(15):
-                # 1. Fetch Pilot Profile
                 async with session.get(f"{url}/api/user", headers=headers) as resp:
                     if resp.status == 401:
                         raise UpdateFailed("Invalid API key")
@@ -38,7 +52,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                     json_data = await resp.json()
                     pilot_data = json_data.get("data", {})
 
-                # 2. Fetch Last PIREP if available
                 last_pirep = {}
                 last_pirep_id = pilot_data.get("last_pirep_id")
                 if last_pirep_id:
