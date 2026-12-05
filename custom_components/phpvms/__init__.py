@@ -18,17 +18,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     scan_interval = entry.options.get(
         "scan_interval", entry.data.get("scan_interval", 60)
     )
-    use_disposable = entry.options.get(
-        "use_disposable", entry.data.get("use_disposable", False)
-    )
-    disposable_key = entry.options.get(
-        "disposable_key", entry.data.get("disposable_key", "")
-    )
 
     session = async_get_clientsession(hass)
 
     async def async_update_data():
-        """Fetch pilot, last PIREP, and optional Disposable data from phpVMS."""
+        """Fetch pilot and last PIREP data from phpVMS API."""
         headers = {
             "X-API-Key": api_key,
             "Accept": "application/json",
@@ -55,34 +49,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                             pirep_json = await pirep_resp.json()
                             last_pirep = pirep_json.get("data", {})
 
-                # 3. Optional Disposable Basic API Balance fetch (/dbapi/roster)
-                disposable_balance = None
-                if use_disposable and disposable_key:
-                    pilot_id = pilot_data.get("id")
-                    db_headers = {
-                        "Content-Type": "application/json",
-                        "x-service-key": disposable_key,
-                        "x-roster-type": "full",
-                    }
-                    try:
-                        async with session.get(
-                            f"{url}/dbapi/roster", headers=db_headers
-                        ) as db_resp:
-                            if db_resp.status == 200:
-                                db_json = await db_resp.json()
-                                roster_list = db_json.get("data", db_json)
-                                if isinstance(roster_list, list):
-                                    for pilot in roster_list:
-                                        if pilot.get("id") == pilot_id:
-                                            disposable_balance = pilot.get("balance")
-                                            break
-                    except Exception as db_err:
-                        _LOGGER.debug("Disposable API fetch failed: %s", db_err)
-
                 return {
                     "pilot": pilot_data,
                     "last_pirep": last_pirep,
-                    "disposable_balance": disposable_balance,
                 }
         except Exception as err:
             raise UpdateFailed(f"Error communicating with phpVMS API: {err}") from err
