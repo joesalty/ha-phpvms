@@ -59,8 +59,8 @@ class PhpVMSPilotCard extends HTMLElement {
 
     const avatar = rankObj.attributes.entity_picture || "";
     const ident = rankObj.attributes.pilot_ident || "";
-    const rawName = rankObj.attributes.friendly_name || "Pilot";
-    const pilotName = rawName.replace(/^phpVMS\s+/i, "").replace(/\s+Rank$/i, "");
+    const pilotName = rankObj.attributes.pilot_name || "Pilot";
+
 
     this.content.innerHTML = `
       <div class="header">
