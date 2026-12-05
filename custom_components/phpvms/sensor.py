@@ -118,13 +118,14 @@ async def async_setup_entry(
 class PhpVMSSensor(CoordinatorEntity, SensorEntity):
     """Representation of a phpVMS Sensor."""
 
+    _attr_has_entity_name = True
+
     def __init__(self, coordinator, entry: ConfigEntry, sensor_def: dict) -> None:
         super().__init__(coordinator)
         self._sensor_def = sensor_def
         self._entry = entry
-        pilot_name = coordinator.data["pilot"].get("name", "Pilot")
 
-        self._attr_name = f"phpVMS {pilot_name} {sensor_def['name']}"
+        self._attr_name = sensor_def["name"]
         self._attr_unique_id = f"{entry.entry_id}_{sensor_def['key']}"
         self._attr_icon = sensor_def["icon"]
         self._attr_native_unit_of_measurement = sensor_def["unit"]
@@ -146,6 +147,7 @@ class PhpVMSSensor(CoordinatorEntity, SensorEntity):
             pilot = self.coordinator.data["pilot"]
             return {
                 "pilot_ident": pilot.get("ident"),
+                "pilot_name": pilot.get("name"),
                 "avatar_url": pilot.get("avatar"),
                 "airline_logo": pilot.get("airline", {}).get("logo"),
             }
@@ -161,4 +163,3 @@ class PhpVMSSensor(CoordinatorEntity, SensorEntity):
             "manufacturer": "phpVMS",
             "model": "Pilot Profile",
         }
-
