@@ -1,10 +1,8 @@
 # phpVMS Pilot Tracker for Home Assistant
 
-[![GitHub Release](https://shields.io)](https://github.com)
-[![hacs_badge](https://shields.io)](https://github.com)
-[![Validate with HACS](https://github.com)](https://github.com)
-[![Validate with hassfest](https://github.com)](https://github.com)
-[![License](https://shields.io)](LICENSE)
+[![Validate with HACS](https://img.shields.io/badge/HACS-Valid-success?style=for-the-badge)](https://github.com)
+[![Validate with hassfest](https://img.shields.io/badge/hassfest-Valid-success?style=for-the-badge)](https://github.com)
+[![License](https://img.shields.io/badge/License-MIT-success?style=for-the-badge)](#)
 
 A custom Home Assistant integration that connects to any **phpVMS v7** Virtual Airline server via its official REST API to track pilot statistics, current location, rank, and last flight report (PIREP).
 
@@ -39,6 +37,8 @@ Each configured pilot profile creates a dedicated device (`Pilot Name (Airline N
 | **Last Landing Rate** | Touchdown vertical speed of the last flight | `ft/min` |
 | **Last Flight Distance** | Total flown distance of the last flight | `nmi` |
 | **Last Flight Score** | Score awarded for the last PIREP | — |
+
+![phpVMS entities](https://github.com/joesalty/ha-phpvms/blob/main/phpvms_entities.png?raw=true)
 
 ---
 
@@ -88,6 +88,8 @@ This integration automatically bundles and registers a custom dashboard card tha
 2. Click **+ Add Card** and search for **phpVMS Pilot Card**.
 3. Select your pilot's **Rank** sensor (e.g., `sensor.yourname_s_rank`) from the dropdown menu.
 4. Click **Save**. *(Tip: Refresh your browser with `Ctrl + F5` after installation if the card does not appear immediately.)*
+
+![Lovelace card](https://github.com/joesalty/ha-phpvms/blob/main/phpvms_custom_card.png?raw=true)
 
 ### YAML Example
 ```yaml
