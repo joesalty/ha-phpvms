@@ -7,10 +7,10 @@
   ],
   "codeowners": ["@joesalty"],
   "config_flow": true,
-  "dependencies": [],
+  "dependencies": ["frontend", "http"],
   "documentation": "https://github.com",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com",
   "requirements": [],
-  "version": "1.4.0"
+  "version": "1.5.0"
 }
